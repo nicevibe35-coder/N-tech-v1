@@ -1,0 +1,114 @@
+# Set up Supabase for N-Tech
+
+This is the manual Supabase setup for the app. Use a new development Supabase project
+first. Do not paste the service-role key into the app or into any `NEXT_PUBLIC_` variable.
+
+## 1. Create the project and run the database script
+
+1. Create a project at [supabase.com](https://supabase.com) and wait until its database is ready.
+2. Open that project's **SQL Editor** and create a new query.
+3. Open `database/supabase-schema-and-rls.sql` from this project, copy the entire file,
+   paste it into the SQL Editor, and run it.
+4. Confirm the query completes successfully. The script creates the tables, indexes,
+   security functions, triggers, RLS policies, public `avatars` bucket, and starter courses.
+   It ends by asking PostgREST to reload its schema.
+
+The script is designed to be safe to run again: it guards enum/table/index creation,
+replaces functions, recreates its policies and triggers, and inserts seed rows only when
+they do not already exist. This does not make arbitrary manual schema edits migratable:
+back up production data and test any schema changes on a development project first.
+Never run an unreviewed schema change on production.
+
+If a successful run is followed by a “table not found in schema cache” error, first
+confirm that the app's project URL points to this same Supabase project. Then run this in
+that project's SQL Editor:
+
+```sql
+notify pgrst, 'reload schema';
+```
+
+## 2. Configure Supabase Auth
+
+In **Authentication → URL Configuration**:
+
+- Set **Site URL** to `http://localhost:3000` for local development.
+- Add `http://localhost:3000/auth/callback` to **Redirect URLs**.
+- Before deployment, add `https://YOUR_DOMAIN/auth/callback` (replace `YOUR_DOMAIN`
+  with your actual host). Keep the localhost URL for local testing.
+
+Keep email confirmation enabled for a public launch. Sign-up and password reset rely on
+the `/auth/callback` route. Configure a production SMTP provider under Supabase Auth
+email settings before launch; Supabase's default mailer is intended for testing and may
+be rate limited. Test confirmation and password-reset links from both local and deployed
+hosts.
+
+## 3. Configure the app environment
+
+From the app folder, copy `.env.example` to `.env.local`. On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+In the Supabase dashboard, open **Project Settings → API** (or **API Keys**) and copy
+the project URL and the **anon/public** key into `.env.local`:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_PUBLIC_KEY
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_CONTACT_EMAIL=you@example.com
+NEXT_PUBLIC_ADS_ENABLED=false
+```
+
+Replace the example values; do not include quotes unless required by the value. The
+anon/public key is intended for browser use because database access is controlled by
+RLS. Never use `service_role`/secret keys as the anon key or expose them to the browser.
+This app does not require a service-role key.
+
+For the deployed environment, set the same variables in the hosting provider, changing
+`NEXT_PUBLIC_SITE_URL` to `https://YOUR_DOMAIN`. Redeploy after changing environment
+variables.
+
+## 4. Create the first administrator
+
+1. Start the app and sign up using the account that should own the site.
+2. Confirm the email and sign in once so the profile trigger creates the profile row.
+3. In the Supabase SQL Editor, run the commented bootstrap block from the bottom of
+   `database/supabase-schema-and-rls.sql` as a separate query. Replace `your_username`
+   with that account's exact username.
+4. Verify that the profile now has `role = 'admin'`. The block fails instead of silently
+   succeeding if it does not match exactly one profile.
+
+The normal application cannot promote itself using this bootstrap mechanism. Afterward,
+manage roles in **Admin → Manage members**; the database function prevents demoting the
+last administrator and records role changes.
+
+## 5. Verify the integration
+
+Run from the project folder:
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run dev
+```
+
+Visit `http://localhost:3000`, then test sign-up and email confirmation, sign-in, password
+reset, avatar upload, lesson completion, a community post/comment/like/report, project
+creation and join requests, and admin moderation. Use a second test account to verify
+that one member cannot access another member's private actions. Also complete
+`docs/RLS-CHECKLIST.md`; automated unit tests do not exercise Supabase RLS.
+
+## Before opening the site to the public
+
+- Replace the Supabase default test email sender with production SMTP and verify delivery.
+- Configure production Auth site/redirect URLs and production environment variables.
+- Review `docs/RLS-CHECKLIST.md` against the live project with test accounts.
+- Review and complete the draft legal pages with qualified legal advice.
+- Add rate limiting before enabling public user-generated content.
+- Keep ads disabled until actual ad code and consent handling have been configured.
+- Note that the AI coach is only a UI preview, exercise checks are practice-only, and the
+  starter course catalog is limited. See **Known limitations** in `README.md`.
