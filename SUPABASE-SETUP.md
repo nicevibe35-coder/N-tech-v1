@@ -1,5 +1,5 @@
 # Set up Supabase for N-Tech
-
+grt
 This is the manual Supabase setup for the app. Use a new development Supabase project
 first. Do not paste the service-role key into the app or into any `NEXT_PUBLIC_` variable.
 
@@ -66,6 +66,12 @@ anon/public key is intended for browser use because database access is controlle
 RLS. Never use `service_role`/secret keys as the anon key or expose them to the browser.
 This app does not require a service-role key.
 
+Nerti uses Google Gemini. To enable it, add `GEMINI_API_KEY` as a server-only environment
+variable in `.env.local` and in the hosting provider. Obtain the key from Google AI Studio;
+never prefix it with `NEXT_PUBLIC_`. `GEMINI_MODEL` is optional and defaults to
+`gemini-4-hydrogen`; set it to a model available to your Google project if needed. Without
+the key, the rest of the app works and Nerti returns a configuration message.
+
 For the deployed environment, set the same variables in the hosting provider, changing
 `NEXT_PUBLIC_SITE_URL` to `https://YOUR_DOMAIN`. Redeploy after changing environment
 variables.
@@ -110,5 +116,6 @@ that one member cannot access another member's private actions. Also complete
 - Review and complete the draft legal pages with qualified legal advice.
 - Add rate limiting before enabling public user-generated content.
 - Keep ads disabled until actual ad code and consent handling have been configured.
-- Note that the AI coach is only a UI preview, exercise checks are practice-only, and the
-  starter course catalog is limited. See **Known limitations** in `README.md`.
+- Set provider budgets/alerts and add per-user quotas and rate limiting for Gemini before
+  public launch. Exercise checks are practice-only, and the starter course catalog is
+  limited. See **Known limitations** in `README.md`.

@@ -153,6 +153,17 @@ create table if not exists public.exercise_attempts (
 create index if not exists exercise_attempts_user_idx on public.exercise_attempts (user_id, exercise_id, created_at desc);
 create index if not exists exercise_attempts_exercise_idx on public.exercise_attempts (exercise_id);
 
+-- Per-account quota for the Gemini coach. Counts are maintained only by the
+-- consume_coach_quota() function; clients cannot read or write this table directly.
+create table if not exists public.coach_usage (
+  user_id         uuid primary key references auth.users (id) on delete cascade,
+  hour_started_at timestamptz not null default now(),
+  hourly_count    integer not null default 0,
+  day_started_at  timestamptz not null default now(),
+  daily_count     integer not null default 0,
+  constraint coach_usage_counts_nonnegative check (hourly_count >= 0 and daily_count >= 0)
+);
+
 -- Community
 create table if not exists public.posts (
   id         uuid primary key default gen_random_uuid(),
@@ -352,6 +363,65 @@ $$;
 revoke execute on function public.set_member_role(uuid, public.user_role) from public, anon;
 grant execute on function public.set_member_role(uuid, public.user_role) to authenticated;
 
+-- Atomically allow at most 20 requests per hour and 100 requests per 24 hours
+-- per authenticated account. Row locking prevents concurrent requests bypassing limits.
+create or replace function public.consume_coach_quota()
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  actor uuid := (select auth.uid());
+  usage_row public.coach_usage%rowtype;
+  checked_at timestamptz := clock_timestamp();
+begin
+  if actor is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+
+  insert into public.coach_usage (user_id, hour_started_at, day_started_at)
+  values (actor, checked_at, checked_at)
+  on conflict (user_id) do nothing;
+
+  select * into usage_row
+  from public.coach_usage
+  where user_id = actor
+  for update;
+
+  if usage_row.hour_started_at + interval '1 hour' <= checked_at then
+    usage_row.hour_started_at := checked_at;
+    usage_row.hourly_count := 0;
+  end if;
+  if usage_row.day_started_at + interval '24 hours' <= checked_at then
+    usage_row.day_started_at := checked_at;
+    usage_row.daily_count := 0;
+  end if;
+
+  if usage_row.hourly_count >= 20 or usage_row.daily_count >= 100 then
+    update public.coach_usage
+    set hour_started_at = usage_row.hour_started_at,
+        hourly_count = usage_row.hourly_count,
+        day_started_at = usage_row.day_started_at,
+        daily_count = usage_row.daily_count
+    where user_id = actor;
+    return false;
+  end if;
+
+  update public.coach_usage
+  set hour_started_at = usage_row.hour_started_at,
+      hourly_count = usage_row.hourly_count + 1,
+      day_started_at = usage_row.day_started_at,
+      daily_count = usage_row.daily_count + 1
+  where user_id = actor;
+  return true;
+end;
+$$;
+
+revoke execute on function public.consume_coach_quota() from public, anon;
+grant execute on function public.consume_coach_quota() to authenticated;
+
 -- -----------------------------------------------------------------------------
 -- 5. Triggers
 -- -----------------------------------------------------------------------------
@@ -536,6 +606,7 @@ alter table public.exercises         enable row level security;
 alter table public.exercise_checks   enable row level security;
 alter table public.lesson_progress   enable row level security;
 alter table public.exercise_attempts enable row level security;
+alter table public.coach_usage       enable row level security;
 alter table public.posts             enable row level security;
 alter table public.comments          enable row level security;
 alter table public.post_likes        enable row level security;
@@ -547,6 +618,7 @@ alter table public.reports           enable row level security;
 revoke all on public.exercise_checks from anon, authenticated;
 revoke insert, update, delete on public.audit_log from anon, authenticated;
 revoke insert, update, delete on public.exercise_attempts from anon, authenticated;
+revoke all on public.coach_usage from anon, authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 7. Policies (drop then create, so re-runs are safe)
@@ -649,7 +721,11 @@ create policy posts_delete_own on public.posts
 drop policy if exists comments_select on public.comments;
 create policy comments_select on public.comments
   for select to anon, authenticated
-  using (hidden = false or (select auth.uid()) = author_id or public.is_staff());
+  using (
+    (hidden = false and public.post_is_visible(post_id))
+    or (select auth.uid()) = author_id
+    or public.is_staff()
+  );
 
 drop policy if exists comments_insert_own on public.comments;
 create policy comments_insert_own on public.comments

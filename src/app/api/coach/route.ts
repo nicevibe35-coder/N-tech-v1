@@ -28,6 +28,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Nerti is not configured yet. Please try again later.' }, { status: 503 });
   }
 
+  const { data: quotaAvailable, error: quotaError } = await supabase.rpc('consume_coach_quota');
+  if (quotaError || quotaAvailable === null) {
+    console.error('[coach] Could not verify account quota:', quotaError?.code ?? 'empty response');
+    return NextResponse.json({ error: 'Nerti is temporarily unavailable. Please try again later.' }, { status: 503 });
+  }
+  if (!quotaAvailable) {
+    return NextResponse.json(
+      { error: 'You have reached Nerti’s usage limit. Please try again later.' },
+      { status: 429 },
+    );
+  }
+
   const input = parsed.data.messages
     .map(({ role, content }) => `${role === 'user' ? 'Learner' : 'Nerti'}: ${content}`)
     .join('\n\n');

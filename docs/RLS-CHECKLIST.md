@@ -10,6 +10,7 @@ Use two test accounts (A and B) and one moderator and one admin account.
 - [ ] `select * from profiles` returns rows only with public columns in the app (no email anywhere in the UI).
 - [ ] Inserting into `posts`, `projects`, `comments`, `reports` fails.
 - [ ] Reading `exercise_checks` returns nothing (no policies, privileges revoked).
+- [ ] `coach_usage` cannot be read or changed directly by an authenticated client.
 - [ ] Reading an unpublished lesson returns nothing.
 
 ## Member A
@@ -19,9 +20,11 @@ Use two test accounts (A and B) and one moderator and one admin account.
 - [ ] Cannot change `role` on own profile with a direct update (trigger should refuse).
 - [ ] Cannot call `set_member_role` (returns not-admin error).
 - [ ] Hidden posts by others do not appear in `posts` results.
+- [ ] Comments under a hidden post are not visible to anonymous users or unrelated members.
 - [ ] Can create a join request on an open project not owned by A; cannot create one for own project.
 - [ ] Cannot accept own join request; project owner B can accept it.
 - [ ] Can upload an avatar only into folder named with A's user id; upload into B's folder fails.
+- [ ] Nerti requests count against the signed-in account's quota; requests beyond 20 in an hour or 100 in 24 hours return HTTP 429.
 
 ## Moderator
 - [ ] Can see and hide any post; cannot delete other people's posts (unless policy allows, confirm).

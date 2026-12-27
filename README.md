@@ -143,12 +143,12 @@ tests/                                 Vitest unit tests
 
 - **Supabase integration not verified here.** Run the SQL and complete the manual RLS
   checks against your own development project before launch.
-- **Rate limiting is not implemented.** Add it before public launch (for example with Upstash or Supabase rate limits).
+- **Rate limiting for public user-generated content is not implemented.** Nerti has a Supabase-backed per-account quota, but add broader abuse controls before public launch.
 - **Course content is a starter set** (three tracks). The brief listed more subjects (React, Vue, Angular, Node, Next, Firebase, deployment, Three.js and others). They need writing and adding to the seed or a content process.
 - **Practice checks are not graded.** Graded checks would need a server-side sandbox; answer keys are stored in `exercise_checks`, which the browser cannot read.
 - **`exercise_attempts` is not written** by any code yet.
 - **No search, filtering or notifications** beyond the pagination on Projects. Community pagination is not yet added.
-- **Nerti coach:** signed-in learners can chat with Gemini through a server-side route. Messages and recent chat context are sent to Google for inference; the app does not store interactions with Gemini. Per-user quotas and server-side rate limiting are not implemented, so add them before public launch and monitor provider usage.
+- **Nerti coach:** signed-in learners can chat with Gemini through a server-side route. Messages and recent chat context are sent to Google for inference; the app does not store interactions with Gemini. A Supabase-backed account quota allows up to 20 requests per hour and 100 per 24 hours. Configure provider budgets and monitor usage; account quotas do not prevent abuse via multiple accounts.
 - **Ads:** `AdSlot` is ready but not placed on any page, and it renders nothing without ad code and consent.
 - **Legal pages are drafts.** They are not reviewed or certified. A qualified legal professional must review and complete them (placeholders are marked in square brackets).
 - **Email delivery** depends on your Supabase email settings. The default Supabase mailer is for testing only and is rate-limited.
