@@ -34,7 +34,13 @@ export interface Lesson {
   track_id: string;
   slug: string;
   title: string;
-  body_md: string;
+  explanation: string;
+  why_needed: string;
+  code_example: string;
+  how_used: string;
+  quiz_question: string;
+  quiz_options: string[];
+  quiz_answer: number;
   minutes: number;
   position: number;
   status: ContentStatus;
@@ -44,6 +50,7 @@ export type PracticeCheck =
   | { kind: 'html_contains'; selector: string; text?: string }
   | { kind: 'css_rule'; selector: string; property: string; value: string }
   | { kind: 'js_output'; expected: string }
+  | { kind: 'code_contains'; fragments: string[] }
   | Record<string, never>;
 
 export interface Exercise {
@@ -54,6 +61,7 @@ export interface Exercise {
   starter_code: string;
   language: ExerciseLanguage;
   position: number;
+  is_project: boolean;
   practice_check: PracticeCheck;
 }
 

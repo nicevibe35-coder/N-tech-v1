@@ -12,6 +12,7 @@ const practiceCheckSchema = z.discriminatedUnion('kind', [
     value: z.string().min(1).max(100),
   }),
   z.object({ kind: z.literal('js_output'), expected: z.string().max(2000) }),
+  z.object({ kind: z.literal('code_contains'), fragments: z.array(z.string().min(1).max(100)).min(1).max(10) }),
 ]);
 
 // Database values are untrusted JSON. Anything that does not match becomes "no check".
@@ -81,4 +82,11 @@ export function checkJsOutput(printedLines: string[], expected: string): CheckRe
     return { passed: true, message: 'Correct. The output matches.' };
   }
   return { passed: false, message: `Expected the output "${wanted}". Your program printed "${actual || 'nothing'}".` };
+}
+
+export function checkCodeContains(source: string, fragments: string[]): CheckResult {
+  const missing = fragments.filter((fragment) => !source.toLowerCase().includes(fragment.toLowerCase()));
+  return missing.length === 0
+    ? { passed: true, message: 'Good. Your code includes the required parts.' }
+    : { passed: false, message: `Add the required code: ${missing.join(', ')}.` };
 }

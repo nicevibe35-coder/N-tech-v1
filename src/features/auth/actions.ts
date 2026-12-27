@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import type { ActionState } from '@/lib/action-state';
-import { failure, genericFailure } from '@/lib/errors';
+import { failure, genericFailure, logServerError } from '@/lib/errors';
 import { flattenErrors, forgotPasswordSchema, resetPasswordSchema, signInSchema, signUpSchema } from '@/lib/validation';
 import { readField } from '@/lib/forms';
 import { siteConfig } from '@/lib/config';
@@ -79,6 +79,32 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
     return genericFailure('signIn', error);
   }
   redirect(next);
+}
+
+export async function signInWithGoogleAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(readField(formData, 'next'), '/profile');
+  let authorizationUrl: string | null = null;
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${siteConfig.url}/auth/callback?next=${encodeURIComponent(next)}`,
+      },
+    });
+
+    if (error) {
+      logServerError('signInWithGoogle', error);
+    } else {
+      authorizationUrl = data.url;
+    }
+  } catch (error) {
+    logServerError('signInWithGoogle', error);
+  }
+
+  if (!authorizationUrl) redirect('/sign-in?error=oauth');
+  redirect(authorizationUrl);
 }
 
 export async function signOutAction(): Promise<void> {

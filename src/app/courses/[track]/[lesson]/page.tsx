@@ -2,13 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Container } from '@/components/layout/Container';
-import { Button, buttonClasses } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { buttonClasses } from '@/components/ui/Button';
 import { requireViewer } from '@/lib/auth';
 import { getLessonPage, completedLessonIds } from '@/features/courses/queries';
-import { setLessonCompletionAction } from '@/features/courses/actions';
 import { LessonBody } from '@/features/courses/components/LessonBody';
-import { PracticeExercise } from '@/features/exercises/components/PracticeExercise';
+import { LessonTasks } from '@/features/courses/components/LessonTasks';
 
 type Params = { track: string; lesson: string };
 
@@ -37,42 +35,16 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
       <p className="mt-1 text-sm text-neutral-600">{page.lesson.minutes} min read</p>
 
       <div className="mt-6">
-        <LessonBody text={page.lesson.body_md} />
+        <LessonBody lesson={page.lesson} />
       </div>
 
-      {page.exercises.length > 0 ? (
-        <section aria-labelledby="exercises-heading" className="mt-10 flex flex-col gap-6">
-          <h2 id="exercises-heading" className="text-2xl font-semibold">Practice</h2>
-          {page.exercises.map((exercise) => (
-            <Card key={exercise.id} className="flex flex-col gap-4">
-              <div>
-                <h3 className="text-lg font-semibold">{exercise.title}</h3>
-                <p className="mt-1 text-sm text-neutral-700">{exercise.prompt_md}</p>
-              </div>
-              {!viewer ? (
-                <p className="text-sm">
-                  <Link href={`/sign-in?next=/courses/${page.track.slug}/${page.lesson.slug}`} className="underline">
-                    Sign in
-                  </Link>{' '}
-                  to save your progress. You can still try the exercise.
-                </p>
-              ) : null}
-              <PracticeExercise exercise={exercise} />
-            </Card>
-          ))}
-        </section>
-      ) : null}
-
-      {viewer ? (
-        <form action={setLessonCompletionAction} className="mt-10 flex flex-wrap items-center gap-3">
-          <input type="hidden" name="lessonId" value={page.lesson.id} />
-          <input type="hidden" name="trackSlug" value={page.track.slug} />
-          <input type="hidden" name="lessonSlug" value={page.lesson.slug} />
-          <input type="hidden" name="completed" value={isDone ? 'no' : 'yes'} />
-          <Button type="submit">{isDone ? 'Mark as not complete' : 'Mark lesson complete'}</Button>
-          <span className="text-sm">{isDone ? 'You completed this lesson.' : 'Completion is saved to your account.'}</span>
-        </form>
-      ) : null}
+      <LessonTasks
+        lesson={page.lesson}
+        exercises={page.exercises}
+        trackSlug={page.track.slug}
+        isDone={isDone}
+        canSave={Boolean(viewer)}
+      />
 
       <nav aria-label="Lesson navigation" className="mt-10 flex flex-wrap justify-between gap-3 border-t border-neutral-300 pt-6">
         {page.previous ? (
@@ -81,9 +53,13 @@ export default async function LessonPage({ params }: { params: Promise<Params> }
           </Link>
         ) : <span />}
         {page.next ? (
-          <Link href={`/courses/${page.track.slug}/${page.next.slug}`} className={buttonClasses('primary')}>
-            {page.next.title} →
-          </Link>
+          isDone ? (
+            <Link href={`/courses/${page.track.slug}/${page.next.slug}`} className={buttonClasses('primary')}>
+              {page.next.title} →
+            </Link>
+          ) : (
+            <span className="self-center text-sm text-neutral-600">Complete this lesson to unlock the next one.</span>
+          )
         ) : null}
       </nav>
     </Container>

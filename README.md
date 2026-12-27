@@ -4,7 +4,8 @@ A learning and community site: free courses (HTML, CSS, JavaScript, React and mo
 exercises, a community feed, a projects board with join requests, and a moderation area.
 
 Built with Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, Supabase (Auth, Postgres
-with Row Level Security, Storage) and Zod. The design is black and white with greys.
+with Row Level Security, Storage) and Zod. Authentication supports email/password and Google OAuth. The design
+is black and white with greys.
 
 > **Status:** Setup and local checks are documented below. The SQL still needs to be run
 > and verified in your own Supabase project; complete the manual RLS checklist before launch.
@@ -58,6 +59,13 @@ bootstrap and launch checks, see [SUPABASE-SETUP.md](./SUPABASE-SETUP.md).
 This creates the tables, Row Level Security policies, helper functions, the `avatars` storage bucket and
 starter course content.
 
+### 3a.1. Load the complete beginner curriculum
+
+After the schema finishes, run `database/courses-curriculum.sql` in the same Supabase SQL Editor.
+It adds the structured lesson template, quizzes, coding exercises, and required mini-projects for
+Web Fundamentals, HTML/CSS, and JavaScript. Re-run it safely to refresh those course lessons.
+Project submissions are sent to Google Gemini for a private score; configure `GEMINI_API_KEY`.
+
 ### 3b. Configure Auth
 
 In **Authentication → URL Configuration**:
@@ -103,7 +111,8 @@ test Row Level Security.
 1. Open `http://localhost:3000`.
 2. Create an account, confirm the email, and sign in.
 3. Signed-out visitors who open **Courses**, **Community**, **Projects** or **Profile** are redirected to sign in and returned to their requested page afterward.
-4. Open **Courses**, complete a lesson, and try an exercise.
+4. Open **Courses**, complete the quiz and coding work in a lesson, and submit its required project
+   when shown to unlock the next lesson. Earlier lessons remain available.
 5. Post in **Community**, create a project, request to join from a second account.
 6. As the admin, open **Moderation** and **Manage members**.
 
@@ -117,9 +126,11 @@ test Row Level Security.
 ## 7. Project layout
 
 ```
-database/supabase-schema-and-rls.sql   Schema, RLS, functions, storage, seed data
+database/supabase-schema-and-rls.sql   Schema, RLS, functions, storage, starter seed data
+database/courses-curriculum.sql        Web fundamentals, HTML/CSS, JavaScript lessons and projects
 docs/ARCHITECTURE.md                   Decisions, phases and open questions
 docs/RLS-CHECKLIST.md                  Manual security checks for the database
+database/migrations/                   Optional migration for Google OAuth profile names
 src/app/                               Routes (pages, layouts, auth callback, legal pages)
 src/features/                          auth, courses, exercises, community, projects,
                                        profile, admin, consent, ads
@@ -144,11 +155,12 @@ tests/                                 Vitest unit tests
 - **Supabase integration not verified here.** Run the SQL and complete the manual RLS
   checks against your own development project before launch.
 - **Rate limiting for public user-generated content is not implemented.** Nerti has a Supabase-backed per-account quota, but add broader abuse controls before public launch.
-- **Course content is a starter set** (three tracks). The brief listed more subjects (React, Vue, Angular, Node, Next, Firebase, deployment, Three.js and others). They need writing and adding to the seed or a content process.
+- **Course content currently covers beginner Web Fundamentals, HTML/CSS, and JavaScript.** React, Vue, Angular, Node, Next, Firebase, deployment, and Three.js are not included in this curriculum.
 - **Practice checks are not graded.** Graded checks would need a server-side sandbox; answer keys are stored in `exercise_checks`, which the browser cannot read.
+- **Mini-project scores are private, score-only Gemini reviews, not secure formal grades.** The learner's code is sent to Google for review and is not stored by the app. A submitted project unlocks its lesson regardless of score.
 - **`exercise_attempts` is not written** by any code yet.
 - **No search, filtering or notifications** beyond the pagination on Projects. Community pagination is not yet added.
-- **Nerti coach:** signed-in learners can chat with Gemini through a server-side route. Messages and recent chat context are sent to Google for inference; the app does not store interactions with Gemini. A Supabase-backed account quota allows up to 20 requests per hour and 100 per 24 hours. Configure provider budgets and monitor usage; account quotas do not prevent abuse via multiple accounts.
+- **Nerti coach and project reviews:** signed-in learners can use Gemini through server-side routes. Messages, recent chat context, and submitted project code are sent to Google for inference; the app does not store these interactions or project scores. Nerti and project reviews share a Supabase-backed account quota of up to 20 requests per hour and 100 per 24 hours. Configure provider budgets and monitor usage; account quotas do not prevent abuse via multiple accounts.
 - **Ads:** `AdSlot` is ready but not placed on any page, and it renders nothing without ad code and consent.
 - **Legal pages are drafts.** They are not reviewed or certified. A qualified legal professional must review and complete them (placeholders are marked in square brackets).
 - **Email delivery** depends on your Supabase email settings. The default Supabase mailer is for testing only and is rate-limited.

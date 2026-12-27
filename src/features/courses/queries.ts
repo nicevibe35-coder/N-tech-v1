@@ -27,7 +27,7 @@ export async function getTrackBySlug(slug: string): Promise<{ track: Track; less
 
   const { data: lessons, error: lessonError } = await supabase
     .from('lessons')
-    .select('id, track_id, slug, title, body_md, minutes, position, status')
+    .select('id, track_id, slug, title, explanation, why_needed, code_example, how_used, quiz_question, quiz_options, quiz_answer, minutes, position, status')
     .eq('track_id', (track as Track).id)
     .order('position', { ascending: true });
   if (lessonError) throw new Error(`getTrackBySlug lessons: ${lessonError.message}`);
@@ -44,7 +44,7 @@ export async function getLessonPage(trackSlug: string, lessonSlug: string) {
   const supabase = await createSupabaseServerClient();
   const { data: exercises, error } = await supabase
     .from('exercises')
-    .select('id, lesson_id, title, prompt_md, starter_code, language, position, practice_check')
+    .select('id, lesson_id, title, prompt_md, starter_code, language, position, is_project, practice_check')
     .eq('lesson_id', lesson.id)
     .order('position', { ascending: true });
   if (error) throw new Error(`getLessonPage exercises: ${error.message}`);

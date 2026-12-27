@@ -42,6 +42,32 @@ email settings before launch; Supabase's default mailer is intended for testing 
 be rate limited. Test confirmation and password-reset links from both local and deployed
 hosts.
 
+### Enable Google sign-in
+
+Google sign-in is handled by Supabase Auth and does not require OAuth-specific SQL.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create/select a project,
+   configure the OAuth consent screen, and create an OAuth client ID for a **Web
+   application**.
+2. In that OAuth client's **Authorized redirect URIs**, add the Supabase callback URL
+   shown in **Supabase → Authentication → Sign In / Providers → Google**. It has this
+   form: `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`. Use the exact value
+   shown by your Supabase project.
+3. Copy the Google client ID and client secret into the Google provider settings in
+   Supabase and enable Google.
+4. In Supabase **Authentication → URL Configuration → Redirect URLs**, allow
+   `http://localhost:3000/auth/callback` and `https://YOUR_DOMAIN/auth/callback` for
+   production. The production URL must use your real host.
+5. Test both **Continue with Google** buttons (sign-in and create account), including
+   return-to-page redirects and the deployed domain. If Google shows an app verification
+   warning, complete the OAuth consent screen's required publishing/verification steps
+   for your intended audience.
+
+Google-created profiles use Google's name metadata when available. If this project was
+set up using an earlier schema, run
+`database/migrations/20261227_google_oauth_profile_name.sql` once in that project's SQL
+Editor to enable that profile-name behavior. Existing profiles are not modified.
+
 ## 3. Configure the app environment
 
 From the app folder, copy `.env.example` to `.env.local`. On Windows PowerShell:
@@ -102,8 +128,8 @@ npm run build
 npm run dev
 ```
 
-Visit `http://localhost:3000`, then test sign-up and email confirmation, sign-in, password
-reset, avatar upload, lesson completion, a community post/comment/like/report, project
+Visit `http://localhost:3000`, then test sign-up (email and Google), confirmation, sign-in,
+password reset, avatar upload, lesson completion, a community post/comment/like/report, project
 creation and join requests, and admin moderation. Use a second test account to verify
 that one member cannot access another member's private actions. Also complete
 `docs/RLS-CHECKLIST.md`; automated unit tests do not exercise Supabase RLS.
@@ -116,6 +142,6 @@ that one member cannot access another member's private actions. Also complete
 - Review and complete the draft legal pages with qualified legal advice.
 - Add rate limiting before enabling public user-generated content.
 - Keep ads disabled until actual ad code and consent handling have been configured.
-- Set provider budgets/alerts and add per-user quotas and rate limiting for Gemini before
-  public launch. Exercise checks are practice-only, and the starter course catalog is
-  limited. See **Known limitations** in `README.md`.
+- Set provider budgets/alerts and monitor Gemini usage. Per-account quotas are enabled,
+  but they do not prevent abuse via multiple accounts. Exercise checks are practice-only,
+  and the starter course catalog is limited. See **Known limitations** in `README.md`.

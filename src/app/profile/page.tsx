@@ -8,6 +8,9 @@ import { ProfileForm } from '@/features/profile/components/ProfileForm';
 import { AvatarForm } from '@/features/profile/components/AvatarForm';
 import { signOutAction } from '@/features/auth/actions';
 import { Button } from '@/components/ui/Button';
+import { completedLessonIds } from '@/features/courses/queries';
+import { CompletedCourses } from '@/features/profile/components/CompletedCourses';
+import { listCompletedTracks } from '@/features/profile/queries';
 
 export const metadata: Metadata = { title: 'Your profile' };
 
@@ -22,9 +25,12 @@ export default async function ProfilePage() {
     );
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data: progress } = await supabase.from('lesson_progress').select('lesson_id').eq('user_id', viewer.userId);
-  const completed = progress?.length ?? 0;
+  const [doneLessons, completedTracks, supabase] = await Promise.all([
+    completedLessonIds(viewer.userId),
+    listCompletedTracks(viewer.userId),
+    createSupabaseServerClient(),
+  ]);
+  const completed = doneLessons.size;
   const avatarUrl = profile.avatar_path
     ? supabase.storage.from('avatars').getPublicUrl(profile.avatar_path).data.publicUrl
     : null;
@@ -68,6 +74,12 @@ export default async function ProfilePage() {
           <Link href="/courses" className="underline">Go to courses</Link>
         </Card>
       </section>
+
+      <CompletedCourses tracks={completedTracks} />
+
+      <p className="mt-6 text-sm">
+        <Link href={`/profile/${profile.username}`} className="underline">View your public profile</Link>
+      </p>
 
       <form action={signOutAction} className="mt-8">
         <Button type="submit" variant="secondary">Sign out</Button>

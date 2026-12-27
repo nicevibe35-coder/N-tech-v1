@@ -305,6 +305,39 @@ as $$
   );
 $$;
 
+-- Public profiles may reveal completed courses without exposing partial lesson progress.
+create or replace function public.completed_track_ids(profile_id uuid)
+returns table (track_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select t.id
+  from public.tracks t
+  where t.status = 'published'
+    and exists (
+      select 1
+      from public.lessons l
+      where l.track_id = t.id and l.status = 'published'
+    )
+    and not exists (
+      select 1
+      from public.lessons l
+      where l.track_id = t.id
+        and l.status = 'published'
+        and not exists (
+          select 1
+          from public.lesson_progress lp
+          where lp.user_id = profile_id and lp.lesson_id = l.id
+        )
+    )
+  order by t.position;
+$$;
+
+revoke all on function public.completed_track_ids(uuid) from public, anon, authenticated;
+grant execute on function public.completed_track_ids(uuid) to anon, authenticated;
+
 -- Is a post visible to the public?
 create or replace function public.post_is_visible(pid uuid)
 returns boolean
@@ -448,7 +481,12 @@ set search_path = ''
 as $$
 declare
   requested text := lower(coalesce(new.raw_user_meta_data ->> 'username', ''));
-  display text := left(coalesce(nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''), 'New member'), 60);
+  display text := left(coalesce(
+    nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+    'New member'
+  ), 60);
   generated text := 'user_' || substr(replace(new.id::text, '-', ''), 1, 12);
 begin
   begin

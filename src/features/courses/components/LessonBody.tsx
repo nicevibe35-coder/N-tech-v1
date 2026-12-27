@@ -1,13 +1,26 @@
-// Lesson text is plain text. Blank lines separate paragraphs. No HTML is rendered, so no XSS path exists here.
-export function LessonBody({ text }: { text: string }) {
-  const paragraphs = text.split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean);
+import type { Lesson } from '@/lib/types';
+
+export function LessonBody({ lesson }: { lesson: Lesson }) {
   return (
-    <div className="flex flex-col gap-4 leading-relaxed">
-      {paragraphs.map((paragraph, index) => (
-        <p key={index} className="whitespace-pre-line">
-          {paragraph}
-        </p>
-      ))}
+    <div className="flex flex-col gap-6 leading-relaxed">
+      <section>
+        <h2 className="text-xl font-semibold">Explanation</h2>
+        <p className="mt-2 whitespace-pre-line">{lesson.explanation}</p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Why it&apos;s needed</h2>
+        <p className="mt-2 whitespace-pre-line">{lesson.why_needed}</p>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">Code example</h2>
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-neutral-950 p-4 text-sm leading-6 text-white">
+          <code>{lesson.code_example}</code>
+        </pre>
+      </section>
+      <section>
+        <h2 className="text-xl font-semibold">How it&apos;s used</h2>
+        <p className="mt-2 whitespace-pre-line">{lesson.how_used}</p>
+      </section>
     </div>
   );
 }

@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation';
 import { Container } from '@/components/layout/Container';
 import { Card } from '@/components/ui/Card';
 import { getViewer } from '@/lib/auth';
-import { signUpAction } from '@/features/auth/actions';
-import { SignUpForm } from '@/features/auth/components/AuthForms';
+import { signUpAction, signInWithGoogleAction } from '@/features/auth/actions';
+import { GoogleSignInForm, SignUpForm } from '@/features/auth/components/AuthForms';
 
 export const metadata: Metadata = { title: 'Create account' };
 
@@ -20,7 +20,10 @@ export default async function SignUpPage() {
       </p>
       <div className="mt-6">
         <Card>
-          <SignUpForm action={signUpAction} />
+          <div className="flex flex-col gap-4">
+            <GoogleSignInForm action={signInWithGoogleAction} />
+            <SignUpForm action={signUpAction} />
+          </div>
         </Card>
       </div>
       <p className="mt-4 text-sm">

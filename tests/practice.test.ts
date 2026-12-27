@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCss, checkHtml, checkJsOutput, parsePracticeCheck } from '@/lib/practice';
+import { checkCodeContains, checkCss, checkHtml, checkJsOutput, parsePracticeCheck } from '@/lib/practice';
 
 describe('checkHtml', () => {
   it('passes when the element exists and contains the text', () => {
@@ -51,6 +51,18 @@ describe('checkJsOutput', () => {
   });
 });
 
+describe('checkCodeContains', () => {
+  it('passes when all required code fragments are present', () => {
+    expect(checkCodeContains('button.addEventListener("click", handler)', ['addEventListener', 'click']).passed).toBe(true);
+  });
+
+  it('reports the missing fragments', () => {
+    const result = checkCodeContains('button.addEventListener("click", handler)', ['addEventListener', 'textContent']);
+    expect(result.passed).toBe(false);
+    expect(result.message).toContain('textContent');
+  });
+});
+
 describe('parsePracticeCheck', () => {
   it('accepts a valid check', () => {
     expect(parsePracticeCheck({ kind: 'js_output', expected: '1' })).toEqual({ kind: 'js_output', expected: '1' });
@@ -59,5 +71,12 @@ describe('parsePracticeCheck', () => {
   it('rejects malformed values', () => {
     expect(parsePracticeCheck({ kind: 'unknown' })).toEqual({});
     expect(parsePracticeCheck(null)).toEqual({});
+  });
+
+  it('accepts a source-code check with required fragments', () => {
+    expect(parsePracticeCheck({ kind: 'code_contains', fragments: ['await fetch(', 'response.ok'] })).toEqual({
+      kind: 'code_contains',
+      fragments: ['await fetch(', 'response.ok'],
+    });
   });
 });

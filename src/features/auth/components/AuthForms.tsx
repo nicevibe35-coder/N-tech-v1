@@ -33,6 +33,36 @@ export function SignInForm({ action, next }: { action: FormAction; next: string 
   );
 }
 
+export function GoogleSignInForm({
+  action,
+  next = '/profile',
+}: {
+  action: (formData: FormData) => Promise<void>;
+  next?: string;
+}) {
+  return (
+    <div className="flex flex-col gap-4">
+      <form action={action}>
+        <input type="hidden" name="next" value={next} />
+        <Button type="submit" variant="secondary" className="w-full">
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="h-5 w-5">
+            <path fill="#4285F4" d="M19.6 10.23c0-.68-.06-1.36-.18-2.02H10v3.83h5.39a4.62 4.62 0 0 1-2 3.03v2.48h3.24c1.9-1.75 2.97-4.34 2.97-7.32Z" />
+            <path fill="#34A853" d="M10 20c2.7 0 4.97-.9 6.63-2.45l-3.24-2.48c-.9.61-2.04.97-3.39.97-2.6 0-4.8-1.76-5.59-4.13H1.06v2.56A10 10 0 0 0 10 20Z" />
+            <path fill="#FBBC05" d="M4.41 11.91a6.01 6.01 0 0 1 0-3.82V5.53H1.06a10 10 0 0 0 0 8.94l3.35-2.56Z" />
+            <path fill="#EA4335" d="M10 3.96c1.47 0 2.78.5 3.82 1.52l2.87-2.87A9.58 9.58 0 0 0 10 0a10 10 0 0 0-8.94 5.53l3.35 2.56C5.2 5.72 7.4 3.96 10 3.96Z" />
+          </svg>
+          Continue with Google
+        </Button>
+      </form>
+      <div className="flex items-center gap-3 text-xs text-neutral-500" aria-hidden="true">
+        <span className="h-px flex-1 bg-neutral-200" />
+        <span>or continue with email</span>
+        <span className="h-px flex-1 bg-neutral-200" />
+      </div>
+    </div>
+  );
+}
+
 export function SignUpForm({ action }: { action: FormAction }) {
   const [state, formAction, pending] = useForm(action);
   const errors = state.status === 'error' ? state.fieldErrors ?? {} : {};
