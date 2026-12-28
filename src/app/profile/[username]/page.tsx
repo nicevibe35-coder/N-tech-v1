@@ -26,7 +26,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
 
   return (
     <Container className="max-w-3xl">
-      <Link href="/community" className="text-sm underline hover:text-neutral-600">Back to community</Link>
+      <Link href="/blog" className="text-sm underline hover:text-neutral-600">Back to blog</Link>
       <h1 className="mt-4 text-3xl font-bold">{profile.display_name}&apos;s profile</h1>
 
       <Card className="mt-8">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avatarFileProblem, parseStackList, postSchema, resetPasswordSchema, signUpSchema, usernameSchema } from '@/lib/validation';
+import { avatarFileProblem, parseStackList, postSchema, profileSchema, resetPasswordSchema, signUpSchema, usernameSchema } from '@/lib/validation';
 import { coachRequestSchema } from '@/features/coach/validation';
 
 describe('usernameSchema', () => {
@@ -33,6 +33,28 @@ describe('signUpSchema', () => {
       displayName: 'Ada',
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('profileSchema', () => {
+  it('accepts and normalizes the editable username and profile fields', () => {
+    const result = profileSchema.safeParse({
+      username: 'Ada_99',
+      displayName: 'Ada',
+      bio: 'Learning web development.',
+      website: '',
+    });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.username).toBe('ada_99');
+  });
+
+  it('rejects usernames that do not meet the public profile format', () => {
+    expect(profileSchema.safeParse({
+      username: 'a!',
+      displayName: 'Ada',
+      bio: '',
+      website: '',
+    }).success).toBe(false);
   });
 });
 

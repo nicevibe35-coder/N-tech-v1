@@ -21,7 +21,7 @@ export function PostCard({ post, viewerId }: { post: Post; viewerId: string | nu
         <time dateTime={post.created_at} className="text-neutral-600">{formatDate(post.created_at)}</time>
       </header>
       <h2 className="text-lg font-semibold">
-        <Link href={`/community/posts/${post.id}`} className="hover:underline">{post.title}</Link>
+        <Link href={`/blog/posts/${post.id}`} className="hover:underline">{post.title}</Link>
       </h2>
       <p className="whitespace-pre-wrap leading-relaxed">{post.body}</p>
       {post.code ? (
@@ -50,7 +50,7 @@ export function PostCard({ post, viewerId }: { post: Post; viewerId: string | nu
         ) : (
           <span>{pluralise(post.like_count, 'like')}</span>
         )}
-        <Link href={`/community/posts/${post.id}`} className="inline-flex items-center gap-1.5 underline transition-colors hover:text-neutral-600">
+        <Link href={`/blog/posts/${post.id}`} className="inline-flex items-center gap-1.5 underline transition-colors hover:text-neutral-600">
           <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
             <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h11A1.5 1.5 0 0 1 17 4.5v8a1.5 1.5 0 0 1-1.5 1.5H9l-4.5 3v-3A1.5 1.5 0 0 1 3 12.5v-8Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>

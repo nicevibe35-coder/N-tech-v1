@@ -100,21 +100,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="community-heading" className="py-9 sm:py-12">
+      <section aria-labelledby="sharing-heading" className="py-9 sm:py-12">
         <p className="text-sm font-semibold uppercase tracking-wide text-neutral-600">You don&apos;t have to do it alone</p>
-        <h2 id="community-heading" className="mt-1 text-2xl font-bold">Turn practice into progress</h2>
+        <h2 id="sharing-heading" className="mt-1 text-2xl font-bold">Turn practice into progress</h2>
         <p className="mt-3 max-w-2xl leading-7 text-neutral-700">
-          Ask questions, share what you&apos;re working on, and team up on projects with other learners.
+          Read articles, share what you&apos;re working on, and team up on projects with other learners.
           Keep your work public-safe: never post passwords, API keys, or private information.
         </p>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <Card>
-            <h3 className="text-lg font-semibold">Join the community</h3>
+            <h3 className="text-lg font-semibold">Visit the blog</h3>
             <p className="mt-2 text-sm leading-6 text-neutral-700">
               Share a milestone, ask for feedback, or learn from another member&apos;s work.
             </p>
-            <Link href="/community" className="mt-4 inline-block text-sm font-medium underline underline-offset-4">
-              Visit the community
+            <Link href="/blog" className="mt-4 inline-block text-sm font-medium underline underline-offset-4">
+              Visit the blog
             </Link>
           </Card>
           <Card>

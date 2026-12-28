@@ -15,6 +15,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       <Field id="displayName" label="Display name" error={errors.displayName}>
         <TextInput id="displayName" name="displayName" defaultValue={profile.display_name} maxLength={60} aria-invalid={Boolean(errors.displayName)} />
       </Field>
+      <Field id="username" label="Username" hint="3 to 30 letters, numbers or underscores." error={errors.username}>
+        <TextInput id="username" name="username" defaultValue={profile.username} maxLength={30} aria-invalid={Boolean(errors.username)} />
+      </Field>
       <Field id="bio" label="Bio" error={errors.bio} hint="Up to 500 characters.">
         <TextArea id="bio" name="bio" rows={4} defaultValue={profile.bio ?? ''} maxLength={500} aria-invalid={Boolean(errors.bio)} />
       </Field>

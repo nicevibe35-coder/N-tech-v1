@@ -34,8 +34,8 @@ Open `.env.local` and fill in:
 | `NEXT_PUBLIC_SITE_URL` | Your address | `http://localhost:3000` locally; your real domain in production. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Your choice | Shown on the contact page. |
 | `NEXT_PUBLIC_ADS_ENABLED` | Your choice | Keep `false`. Ads only show when true and the visitor allows advertising cookies. |
-| `GEMINI_API_KEY` | Google AI Studio | Server-only Gemini API key used by Nerti. Never add a `NEXT_PUBLIC_` prefix. |
-| `GEMINI_MODEL` | Gemini model name | Defaults to `gemini-4-hydrogen`; set a model enabled for your Google project if needed. |
+| `GEMINI_API_KEY` | Google AI Studio | Server-only Gemini API key used by N-Tech AI. Never add a `NEXT_PUBLIC_` prefix; add it to Vercel Environment Variables for deployments. |
+| `GEMINI_MODEL` | Gemini model name | Defaults to `gemini-2.5-flash`; set a model enabled for your Google project if needed. |
 
 Never put `SUPABASE_SERVICE_ROLE_KEY` in a `NEXT_PUBLIC_` variable. This project does not use it.
 
@@ -55,6 +55,7 @@ bootstrap and launch checks, see [SUPABASE-SETUP.md](./SUPABASE-SETUP.md).
    such as `tracks`, `projects` or `posts` is missing from the schema cache, verify the SQL editor
    ran successfully against the same Supabase project configured in `.env.local`, then run
    `NOTIFY pgrst, 'reload schema';` in that project's SQL Editor.
+4. Run `database/migrations/20261228_notifications.sql` for notifications and account preferences.
 
 This creates the tables, Row Level Security policies, helper functions, the `avatars` storage bucket and
 starter course content.
@@ -110,11 +111,11 @@ test Row Level Security.
 
 1. Open `http://localhost:3000`.
 2. Create an account, confirm the email, and sign in.
-3. Signed-out visitors who open **Courses**, **Community**, **Projects** or **Profile** are redirected to sign in and returned to their requested page afterward.
+3. Signed-out visitors who open **Courses**, **Blog**, **Projects** or **Profile** are redirected to sign in and returned to their requested page afterward.
 4. Open **Courses**, complete the quiz and coding work in a lesson, and submit its required project
    when shown to unlock the next lesson. Earlier lessons remain available.
-5. Post in **Community**, create a project, request to join from a second account.
-6. As the admin, open **Moderation** and **Manage members**.
+5. Post in **Blog**, create a project, request to join from a second account.
+6. As the admin, open **Manage courses**, **Moderation / reports**, and **Manage users**.
 
 ## 6. Deploy
 
@@ -130,7 +131,7 @@ database/supabase-schema-and-rls.sql   Schema, RLS, functions, storage, starter 
 database/courses-curriculum.sql        Web fundamentals, HTML/CSS, JavaScript lessons and projects
 docs/ARCHITECTURE.md                   Decisions, phases and open questions
 docs/RLS-CHECKLIST.md                  Manual security checks for the database
-database/migrations/                   Optional migration for Google OAuth profile names
+database/migrations/                   Incremental database migrations
 src/app/                               Routes (pages, layouts, auth callback, legal pages)
 src/features/                          auth, courses, exercises, community, projects,
                                        profile, admin, consent, ads
@@ -154,13 +155,13 @@ tests/                                 Vitest unit tests
 
 - **Supabase integration not verified here.** Run the SQL and complete the manual RLS
   checks against your own development project before launch.
-- **Rate limiting for public user-generated content is not implemented.** Nerti has a Supabase-backed per-account quota, but add broader abuse controls before public launch.
+- **Rate limiting for public user-generated content is not implemented.** N-Tech AI has a Supabase-backed per-account quota, but add broader abuse controls before public launch.
 - **Course content currently covers beginner Web Fundamentals, HTML/CSS, and JavaScript.** React, Vue, Angular, Node, Next, Firebase, deployment, and Three.js are not included in this curriculum.
 - **Practice checks are not graded.** Graded checks would need a server-side sandbox; answer keys are stored in `exercise_checks`, which the browser cannot read.
 - **Mini-project scores are private, score-only Gemini reviews, not secure formal grades.** The learner's code is sent to Google for review and is not stored by the app. A submitted project unlocks its lesson regardless of score.
 - **`exercise_attempts` is not written** by any code yet.
-- **No search, filtering or notifications** beyond the pagination on Projects. Community pagination is not yet added.
-- **Nerti coach and project reviews:** signed-in learners can use Gemini through server-side routes. Messages, recent chat context, and submitted project code are sent to Google for inference; the app does not store these interactions or project scores. Nerti and project reviews share a Supabase-backed account quota of up to 20 requests per hour and 100 per 24 hours. Configure provider budgets and monitor usage; account quotas do not prevent abuse via multiple accounts.
+- **Blog pagination** is not yet added.
+- **N-Tech AI coach and project reviews:** signed-in learners can use Gemini through server-side routes. Messages, recent chat context, and submitted project code are sent to Google for inference; the app does not store these interactions or project scores. N-Tech AI and project reviews share a Supabase-backed account quota of up to 20 requests per hour and 100 per 24 hours. Configure provider budgets and monitor usage; account quotas do not prevent abuse via multiple accounts.
 - **Ads:** `AdSlot` is ready but not placed on any page, and it renders nothing without ad code and consent.
 - **Legal pages are drafts.** They are not reviewed or certified. A qualified legal professional must review and complete them (placeholders are marked in square brackets).
 - **Email delivery** depends on your Supabase email settings. The default Supabase mailer is for testing only and is rate-limited.

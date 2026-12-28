@@ -52,6 +52,7 @@ export const resetPasswordSchema = z
   });
 
 export const profileSchema = z.object({
+  username: usernameSchema,
   displayName: displayNameSchema,
   bio: z.string().trim().max(500, 'Use at most 500 characters'),
   website: websiteSchema,

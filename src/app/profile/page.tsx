@@ -7,7 +7,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { ProfileForm } from '@/features/profile/components/ProfileForm';
 import { AvatarForm } from '@/features/profile/components/AvatarForm';
 import { signOutAction } from '@/features/auth/actions';
-import { Button } from '@/components/ui/Button';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
 import { completedLessonIds } from '@/features/courses/queries';
 import { CompletedCourses } from '@/features/profile/components/CompletedCourses';
 import { listCompletedTracks } from '@/features/profile/queries';
@@ -82,7 +82,7 @@ export default async function ProfilePage() {
       </p>
 
       <form action={signOutAction} className="mt-8">
-        <Button type="submit" variant="secondary">Sign out</Button>
+        <ConfirmButton message="You will be signed out of your N-Tech account." variant="secondary">Sign out</ConfirmButton>
       </form>
     </Container>
   );

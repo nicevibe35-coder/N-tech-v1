@@ -6,7 +6,7 @@ import { requireRole } from '@/lib/auth';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { setMemberRoleAction } from '@/features/admin/actions';
 
-export const metadata: Metadata = { title: 'Members' };
+export const metadata: Metadata = { title: 'Manage users' };
 
 export default async function MembersPage() {
   await requireRole(['admin'], '/admin/members');
@@ -21,7 +21,7 @@ export default async function MembersPage() {
   return (
     <Container>
       <Link href="/admin" className="text-sm underline">← Moderation</Link>
-      <h1 className="mt-4 text-3xl font-bold">Members</h1>
+      <h1 className="mt-4 text-3xl font-bold">Manage users</h1>
       <p className="mt-2 max-w-2xl text-neutral-700">Changing a role takes effect immediately and is recorded in the audit log. The last admin cannot be demoted.</p>
 
       <div className="mt-8 overflow-x-auto">

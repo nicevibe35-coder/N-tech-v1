@@ -16,6 +16,11 @@ export interface Profile {
   website: string | null;
   avatar_path: string | null;
   role: Role;
+  notification_preferences?: {
+    post_activity?: boolean;
+    project_updates?: boolean;
+    course_updates?: boolean;
+  };
   created_at: string;
 }
 

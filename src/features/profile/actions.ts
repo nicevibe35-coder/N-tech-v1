@@ -14,11 +14,13 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   if (!viewer) return failure('Sign in to edit your profile.');
 
   const parsed = profileSchema.safeParse({
+    username: readField(formData, 'username'),
     displayName: readField(formData, 'displayName'),
     bio: readField(formData, 'bio'),
     website: readField(formData, 'website'),
   });
   if (!parsed.success) return failure('Please fix the highlighted fields.', flattenErrors(parsed.error));
+  const previousUsername = viewer.profile?.username;
 
   try {
     const supabase = await createSupabaseServerClient();
@@ -26,6 +28,7 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
     const { error } = await supabase
       .from('profiles')
       .update({
+        username: parsed.data.username,
         display_name: parsed.data.displayName,
         bio: parsed.data.bio,
         website: parsed.data.website === '' ? null : parsed.data.website,
@@ -36,6 +39,8 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
     return genericFailure('updateProfile', error);
   }
   revalidatePath('/profile');
+  if (previousUsername) revalidatePath(`/profile/${previousUsername}`);
+  revalidatePath(`/profile/${parsed.data.username}`);
   return { status: 'success', message: 'Profile saved.' };
 }
 

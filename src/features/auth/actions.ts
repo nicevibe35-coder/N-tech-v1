@@ -48,10 +48,16 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     });
 
     if (error) {
-      if (/already registered|already exists/i.test(error.message)) {
-        return failure('An account with this email already exists. Try signing in.');
-      }
-      return genericFailure('signUp', error);
+      console.error('[signUp] Supabase sign-up failed:', error);
+      const code = error.code?.toLowerCase();
+      const messages: Record<string, string> = {
+        weak_password: 'Choose a stronger password. Use at least 8 characters and avoid common passwords.',
+        over_email_send_rate_limit: 'Too many confirmation emails have been requested. Wait a little and try again.',
+        signup_disabled: 'New account registration is currently disabled.',
+        user_already_exists: 'An account with this email already exists. Try signing in.',
+        email_exists: 'An account with this email already exists. Try signing in.',
+      };
+      return failure(messages[code ?? ''] ?? 'We could not create your account. Please try again later.');
     }
 
     hasSession = Boolean(data.session);

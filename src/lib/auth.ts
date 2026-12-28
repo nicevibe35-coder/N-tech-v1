@@ -19,7 +19,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, username, display_name, bio, website, avatar_path, role, created_at')
+    .select('id, username, display_name, bio, website, avatar_path, role, created_at, notification_preferences')
     .eq('id', data.user.id)
     .maybeSingle();
 

@@ -18,6 +18,8 @@ first. Do not paste the service-role key into the app or into any `NEXT_PUBLIC_`
    `database/migrations/20261227_google_oauth_profile_name.sql` once. This migration also
    adds missing course lesson/project columns and refreshes the schema cache. It is safe
    to rerun.
+7. Run `database/migrations/20261228_notifications.sql` once to add notification
+   preferences, notifications, and the like/comment/project/course notification triggers.
 
 The script is designed to be safe to run again: it guards enum/table/index creation,
 replaces functions, recreates its policies and triggers, and inserts seed rows only when
@@ -98,11 +100,12 @@ anon/public key is intended for browser use because database access is controlle
 RLS. Never use `service_role`/secret keys as the anon key or expose them to the browser.
 This app does not require a service-role key.
 
-Nerti uses Google Gemini. To enable it, add `GEMINI_API_KEY` as a server-only environment
-variable in `.env.local` and in the hosting provider. Obtain the key from Google AI Studio;
-never prefix it with `NEXT_PUBLIC_`. `GEMINI_MODEL` is optional and defaults to
-`gemini-4-hydrogen`; set it to a model available to your Google project if needed. Without
-the key, the rest of the app works and Nerti returns a configuration message.
+N-Tech AI uses Google Gemini. To enable it, add `GEMINI_API_KEY` as a server-only
+environment variable in `.env.local` and in Vercel under **Project Settings → Environment
+Variables** for each deployment environment. Obtain the key from Google AI Studio; never
+prefix it with `NEXT_PUBLIC_`. `GEMINI_MODEL` is optional and defaults to
+`gemini-2.5-flash`; set it to a model available to your Google project if needed. Without
+the key, the rest of the app works and N-Tech AI returns a configuration message.
 
 For the deployed environment, set the same variables in the hosting provider, changing
 `NEXT_PUBLIC_SITE_URL` to `https://YOUR_DOMAIN`. Redeploy after changing environment
@@ -135,7 +138,7 @@ npm run dev
 ```
 
 Visit `http://localhost:3000`, then test sign-up (email and Google), confirmation, sign-in,
-password reset, avatar upload, lesson completion, a community post/comment/like/report, project
+password reset, avatar upload, lesson completion, a blog post/comment/like/report, project
 creation and join requests, and admin moderation. Use a second test account to verify
 that one member cannot access another member's private actions. Also complete
 `docs/RLS-CHECKLIST.md`; automated unit tests do not exercise Supabase RLS.

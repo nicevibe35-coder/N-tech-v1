@@ -21,12 +21,12 @@ export default function PrivacyPage() {
           <li>Learning progress: lessons you mark complete.</li>
           <li>Reports you send, and moderation actions taken on them, with an audit log for staff changes.</li>
           <li>A cookie named ntech_consent that records your cookie choices.</li>
-          <li>Messages you send to the Nerti learning coach and recent chat context, which are sent to Google Gemini to generate replies and are not stored by this app.</li>
+          <li>Messages you send to the N-Tech AI learning coach and recent chat context, which are sent to Google Gemini to generate replies and are not stored by this app.</li>
         </ul>
         <h2 className="text-xl font-semibold">Why</h2>
         <p>To run your account, show your content, keep you signed in, handle reports and keep the site safe. [Add lawful bases for each purpose after legal review.]</p>
         <h2 className="text-xl font-semibold">Who processes data</h2>
-        <p>Supabase hosts the database, authentication and file storage. Google processes Nerti coach messages to generate replies. [Name your hosting provider and any other processors here.]</p>
+        <p>Supabase hosts the database, authentication and file storage. Google processes N-Tech AI coach messages to generate replies. [Name your hosting provider and any other processors here.]</p>
         <h2 className="text-xl font-semibold">Analytics and advertising</h2>
         <p>This project includes no analytics or advertising network code. Advertising slots show only if the operator enables them and you allow advertising cookies.</p>
         <h2 className="text-xl font-semibold">Your rights</h2>

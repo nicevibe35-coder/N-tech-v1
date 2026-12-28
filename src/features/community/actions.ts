@@ -36,13 +36,13 @@ export async function createPostAction(_prev: ActionState, formData: FormData): 
   } catch (error) {
     return genericFailure('createPost', error);
   }
-  revalidatePath('/community');
+  revalidatePath('/blog');
   return { status: 'success', message: 'Posted.' };
 }
 
 export async function toggleLikeAction(formData: FormData): Promise<void> {
   const viewer = await getViewer();
-  if (!viewer) redirect('/sign-in?next=/community');
+  if (!viewer) redirect('/sign-in?next=/blog');
 
   const postId = idSchema.safeParse(readField(formData, 'postId'));
   if (!postId.success) return;
@@ -56,8 +56,8 @@ export async function toggleLikeAction(formData: FormData): Promise<void> {
         .upsert({ post_id: postId.data, user_id: viewer.userId }, { onConflict: 'post_id,user_id', ignoreDuplicates: true });
   if (result.error) console.error('[toggleLike]', friendlyDbMessage(result.error));
 
-  revalidatePath('/community');
-  revalidatePath(`/community/posts/${postId.data}`);
+  revalidatePath('/blog');
+  revalidatePath(`/blog/posts/${postId.data}`);
 }
 
 export async function addCommentAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -78,13 +78,13 @@ export async function addCommentAction(_prev: ActionState, formData: FormData): 
   } catch (error) {
     return genericFailure('addComment', error);
   }
-  revalidatePath(`/community/posts/${parsed.data.postId}`);
+  revalidatePath(`/blog/posts/${parsed.data.postId}`);
   return { status: 'success', message: 'Comment added.' };
 }
 
 export async function deletePostAction(formData: FormData): Promise<void> {
   const viewer = await getViewer();
-  if (!viewer) redirect('/sign-in?next=/community');
+  if (!viewer) redirect('/sign-in?next=/blog');
   const postId = idSchema.safeParse(readField(formData, 'postId'));
   if (!postId.success) return;
 
@@ -92,8 +92,8 @@ export async function deletePostAction(formData: FormData): Promise<void> {
   // Only the author (or staff) can delete. Policy enforces this; a refused delete simply removes nothing.
   const { error } = await supabase.from('posts').delete().eq('id', postId.data);
   if (error) console.error('[deletePost]', friendlyDbMessage(error));
-  revalidatePath('/community');
-  redirect('/community');
+  revalidatePath('/blog');
+  redirect('/blog');
 }
 
 export async function reportAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

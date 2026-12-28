@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 
 type CoachMessage = {
   role: 'user' | 'assistant';
@@ -9,6 +10,7 @@ type CoachMessage = {
 };
 
 export function NertiCoach() {
+  const toast = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<CoachMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -60,20 +62,23 @@ export function NertiCoach() {
         const errorMessage =
           typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
             ? payload.error
-            : 'Nerti could not respond right now. Please try again.';
+            : 'N-Tech AI could not respond right now. Please try again.';
         setRequiresSignIn(response.status === 401);
         setError(errorMessage);
+        toast(errorMessage, 'error');
         return;
       }
 
       if (typeof payload !== 'object' || payload === null || !('message' in payload) || typeof payload.message !== 'string') {
-        throw new Error('Invalid response from Nerti.');
+        throw new Error('Invalid response from N-Tech AI.');
       }
 
       const assistantMessage = payload.message;
       setMessages((current) => [...current, { role: 'assistant', content: assistantMessage }]);
     } catch {
-      setError('Nerti could not respond right now. Please try again.');
+      const message = 'N-Tech AI could not respond right now. Please try again.';
+      setError(message);
+      toast(message, 'error');
     } finally {
       setIsSending(false);
     }
@@ -90,12 +95,12 @@ export function NertiCoach() {
         >
           <div className="flex items-start justify-between gap-4 border-b border-neutral-200 p-4">
             <div>
-              <h2 id="nerti-title" className="font-semibold">Nerti</h2>
+              <h2 id="nerti-title" className="font-semibold">N-Tech AI</h2>
               <p className="mt-1 text-xs text-neutral-600">Your learning coach</p>
             </div>
             <button
               type="button"
-              aria-label="Close Nerti"
+              aria-label="Close N-Tech AI"
               className="rounded-md p-1 text-neutral-700 hover:bg-neutral-100"
               onClick={() => {
                 setIsOpen(false);
@@ -110,7 +115,7 @@ export function NertiCoach() {
 
           <div className="flex-1 space-y-4 overflow-y-auto p-4" role="log" aria-live="polite" aria-relevant="additions">
             <div className="max-w-[90%] rounded-lg bg-neutral-100 p-3 text-sm leading-6">
-              <p>Hi, I&apos;m Nerti. I&apos;ll help you work through concepts with questions and hints, not just give away the answer.</p>
+              <p>Hi, I&apos;m your N-Tech coach. I&apos;ll help you work through concepts with questions and hints, not just give away the answer.</p>
             </div>
             {messages.map((message, index) => (
               <div
@@ -123,7 +128,7 @@ export function NertiCoach() {
               </div>
             ))}
             {isSending ? (
-              <p className="text-sm text-neutral-600" role="status">Nerti is thinking…</p>
+              <p className="text-sm text-neutral-600" role="status">N-Tech AI is thinking…</p>
             ) : null}
             <div ref={messagesEndRef} />
             <p className="text-xs leading-5 text-neutral-600">
@@ -138,7 +143,7 @@ export function NertiCoach() {
 
           <div className="border-t border-neutral-200 p-3">
             <form onSubmit={sendMessage}>
-              <label htmlFor="nerti-message" className="sr-only">Message Nerti</label>
+              <label htmlFor="nerti-message" className="sr-only">Message N-Tech AI</label>
               <textarea
                 id="nerti-message"
                 rows={2}
@@ -168,7 +173,7 @@ export function NertiCoach() {
         ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Close Nerti coach' : 'Open Nerti coach'}
+        aria-label={isOpen ? 'Close N-Tech AI coach' : 'Open N-Tech AI coach'}
         className="inline-flex min-h-12 items-center gap-2 rounded-full border border-black bg-black px-5 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-neutral-800"
         onClick={() => setIsOpen((open) => !open)}
       >
@@ -176,7 +181,7 @@ export function NertiCoach() {
           <path d="M3.5 4.5h13v9h-7l-4 3v-3h-2v-9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M7 8h6M7 10.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
-        Ask Nerti
+        Ask N-Tech AI
       </button>
     </div>
   );

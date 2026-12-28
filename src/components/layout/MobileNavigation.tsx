@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { siteNavigationLinks } from './site-navigation-links';
+import { ConfirmButton } from '@/components/ui/ConfirmButton';
+import { signOutAction } from '@/features/auth/actions';
 
-export function MobileNavigation({ staff }: { staff: boolean }) {
+export function MobileNavigation({ admin, signedIn }: { admin: boolean; signedIn: boolean }) {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -79,7 +81,7 @@ export function MobileNavigation({ staff }: { staff: boolean }) {
             className="relative z-10 h-full w-[min(18rem,85vw)] overflow-y-auto border-r border-neutral-300 bg-white p-4 shadow-xl"
             role="dialog"
           >
-            <nav className="flex flex-col gap-1">
+            <nav className="flex min-h-full flex-col gap-1">
               {siteNavigationLinks.map((link, index) => (
                 <Link
                   key={link.href}
@@ -91,14 +93,18 @@ export function MobileNavigation({ staff }: { staff: boolean }) {
                   {link.label}
                 </Link>
               ))}
-              {staff ? (
-                <Link
-                  href="/admin"
-                  className="rounded-md px-3 py-3 text-sm font-medium hover:bg-neutral-100"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Admin
-                </Link>
+              {admin ? (
+                <section aria-label="Admin" className="mt-3 border-t border-neutral-200 pt-3">
+                  <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Admin</p>
+                  <Link href="/admin/courses" className="block rounded-md px-3 py-3 text-sm hover:bg-neutral-100" onClick={() => setIsOpen(false)}>Manage courses</Link>
+                  <Link href="/admin/members" className="block rounded-md px-3 py-3 text-sm hover:bg-neutral-100" onClick={() => setIsOpen(false)}>Manage users</Link>
+                  <Link href="/admin" className="block rounded-md px-3 py-3 text-sm hover:bg-neutral-100" onClick={() => setIsOpen(false)}>Moderation / reports</Link>
+                </section>
+              ) : null}
+              {signedIn ? (
+                <form action={signOutAction} className="mt-auto border-t border-neutral-200 pt-3">
+                  <ConfirmButton message="You will be signed out of your N-Tech account." variant="ghost">Sign out</ConfirmButton>
+                </form>
               ) : null}
             </nav>
           </aside>

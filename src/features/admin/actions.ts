@@ -29,7 +29,7 @@ export async function setHiddenAction(formData: FormData): Promise<void> {
   const { error } = await supabase.from(table).update({ hidden }).eq('id', id.data);
   if (error) console.error('[setHidden]', friendlyDbMessage(error));
   revalidatePath('/admin');
-  revalidatePath('/community');
+  revalidatePath('/blog');
   revalidatePath('/projects');
 }
 

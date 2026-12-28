@@ -53,7 +53,7 @@ export default async function AdminPage() {
     <Container>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-bold">Moderation</h1>
-        {isAdmin ? <Link href="/admin/members" className="underline">Manage members</Link> : null}
+        {isAdmin ? <Link href="/admin/members" className="underline">Manage users</Link> : null}
       </div>
       <p className="mt-2 max-w-2xl text-neutral-700">Review open reports. Hiding content removes it from public view until it is shown again.</p>
 

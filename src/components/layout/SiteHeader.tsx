@@ -1,14 +1,13 @@
 import Link from 'next/link';
-import { getViewer, isStaff } from '@/lib/auth';
+import { getViewer } from '@/lib/auth';
 import { siteConfig } from '@/lib/config';
-import { signOutAction } from '@/features/auth/actions';
 import { buttonClasses } from '@/components/ui/Button';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { MobileNavigation } from './MobileNavigation';
 
 export async function SiteHeader() {
   const viewer = await getViewer();
-  const staff = isStaff(viewer?.profile?.role);
+  const admin = viewer?.profile?.role === 'admin';
   const avatarPath = viewer?.profile?.avatar_path;
   const avatarUrl = avatarPath
     ? (await createSupabaseServerClient()).storage.from('avatars').getPublicUrl(avatarPath).data.publicUrl
@@ -18,7 +17,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-neutral-300 bg-white">
       <div className="flex min-h-16 items-center justify-between gap-3 px-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
-          <MobileNavigation staff={staff} />
+          <MobileNavigation admin={admin} signedIn={Boolean(viewer)} />
           <Link href="/" className="text-lg font-bold tracking-tight">
             {siteConfig.name}
           </Link>
@@ -26,6 +25,12 @@ export async function SiteHeader() {
         <nav aria-label="Account" className="flex shrink-0 items-center gap-2 text-sm sm:gap-4">
           {viewer ? (
             <>
+              <Link href="/notifications" aria-label="Notifications" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-neutral-100">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+                  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <NotificationCount userId={viewer.userId} />
+              </Link>
               <Link href="/profile" className="group flex max-w-40 items-center gap-2 rounded-full pr-2 transition-colors hover:bg-neutral-100 sm:max-w-56">
                 {avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- Supabase public avatar URL
@@ -40,14 +45,6 @@ export async function SiteHeader() {
                 )}
                 <span className="truncate hover:underline">{viewer.profile?.display_name ?? 'Profile'}</span>
               </Link>
-              <form action={signOutAction}>
-                <button type="submit" className={buttonClasses('ghost', 'px-1 py-1 sm:px-2')}>
-                  <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-                    <path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8m3-3 4-4-4-4m4 4H7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Sign out
-                </button>
-              </form>
             </>
           ) : (
             <>
@@ -62,5 +59,24 @@ export async function SiteHeader() {
         </nav>
       </div>
     </header>
+  );
+}
+
+async function NotificationCount({ userId }: { userId: string }) {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase
+    .from('notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('read', false);
+  if (error) {
+    console.error('[notification-count]', error);
+    return null;
+  }
+  if (!count) return null;
+  return (
+    <span className="absolute right-0 top-0 min-w-4 rounded-full bg-black px-1 text-center text-[10px] leading-4 text-white">
+      {count > 99 ? '99+' : count}
+    </span>
   );
 }

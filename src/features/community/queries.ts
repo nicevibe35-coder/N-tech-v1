@@ -76,7 +76,7 @@ async function attachLikes(rows: RawPost[], viewerId: string | null): Promise<Po
   return rows.map((row) => ({
     id: row.id,
     author_id: row.author_id,
-    title: row.title || row.body.split('\n')[0]?.slice(0, 120) || 'Community post',
+    title: row.title || row.body.split('\n')[0]?.slice(0, 120) || 'Blog post',
     body: row.body,
     code: row.code,
     hidden: row.hidden,
