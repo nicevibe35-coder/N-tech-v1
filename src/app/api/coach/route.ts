@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   const { data, error } = await supabase.auth.getUser();
 
   if (error || !data.user) {
-    return NextResponse.json({ error: 'Sign in to use N-Tech AI.' }, { status: 401 });
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
   }
 
   const { data: quotaAvailable, error: quotaError } = await supabase.rpc('consume_coach_quota');
@@ -17,10 +17,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'N-Tech AI is temporarily unavailable. Please try again later.' }, { status: 503 });
   }
   if (!quotaAvailable) {
-    return NextResponse.json(
-      { error: 'You have reached the N-Tech AI usage limit. Please try again later.' },
-      { status: 429 },
-    );
+    return NextResponse.json({ error: 'Quota exceeded' }, { status: 429 });
   }
 
   let body: unknown;
@@ -62,7 +59,19 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ message });
   } catch (error) {
-    console.error('Gemini coach request failed:', error instanceof Error ? error.name : 'Unknown error');
-    return NextResponse.json({ error: 'N-Tech AI could not respond right now. Please try again.' }, { status: 502 });
+    const details = error !== null && typeof error === 'object' ? error : {};
+    const status = 'statusCode' in details
+      ? details.statusCode
+      : 'status' in details
+        ? details.status
+        : undefined;
+    const responseBody = 'body' in details ? details.body : undefined;
+    console.error('[coach] Gemini request failed:', { status, body: responseBody, error });
+
+    const errorMessage =
+      process.env.NODE_ENV === 'development' && error instanceof Error
+        ? error.message
+        : 'N-Tech AI could not respond right now. Please try again.';
+    return NextResponse.json({ error: errorMessage }, { status: 502 });
   }
 }
