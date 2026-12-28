@@ -7,10 +7,26 @@ function requiredEnv(name: string, value: string | undefined): string {
   return value;
 }
 
+function getSiteUrl(): string {
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const vercelHost =
+    process.env.VERCEL_ENV === 'production'
+      ? process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL
+      : process.env.VERCEL_URL;
+
+  if (configuredUrl) {
+    const isLocalhostOnVercel = process.env.VERCEL === '1' && new URL(configuredUrl).hostname === 'localhost';
+    if (!isLocalhostOnVercel) return configuredUrl;
+  }
+
+  if (vercelHost) return `https://${vercelHost}`;
+  return configuredUrl ?? 'http://localhost:3000';
+}
+
 export const siteConfig = {
   name: 'N-Tech',
   description: 'Learn web development step by step, practise in the browser, and build with other developers.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  url: getSiteUrl(),
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
 } as const;
 

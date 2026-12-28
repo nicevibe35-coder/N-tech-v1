@@ -26,7 +26,14 @@ export async function signUpAction(_prev: ActionState, formData: FormData): Prom
     const supabase = await createSupabaseServerClient();
 
     // Friendly pre-check. The database trigger still guards against races.
-    const { data: taken } = await supabase.from('profiles').select('id').eq('username', username).maybeSingle();
+    const { data: taken, error: usernameCheckError } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('username', username)
+      .maybeSingle();
+    if (usernameCheckError) {
+      return genericFailure('signUp.usernameCheck', usernameCheckError);
+    }
     if (taken) {
       return failure('Please fix the highlighted fields.', { username: 'That username is taken' });
     }

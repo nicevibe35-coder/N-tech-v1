@@ -3,7 +3,16 @@ import type { ActionState } from './action-state';
 
 export function logServerError(context: string, error: unknown): void {
   // Server-side only. Do not log passwords, tokens or personal data here.
-  console.error(`[${context}]`, error instanceof Error ? error.message : 'unknown error');
+  if (error instanceof Error) {
+    console.error(`[${context}]`, {
+      message: error.message,
+      code: 'code' in error ? error.code : undefined,
+      details: 'details' in error ? error.details : undefined,
+      hint: 'hint' in error ? error.hint : undefined,
+    });
+    return;
+  }
+  console.error(`[${context}]`, error);
 }
 
 export function failure(message: string, fieldErrors?: Record<string, string>): ActionState {
