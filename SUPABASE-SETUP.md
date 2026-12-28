@@ -12,6 +12,12 @@ first. Do not paste the service-role key into the app or into any `NEXT_PUBLIC_`
 4. Confirm the query completes successfully. The script creates the tables, indexes,
    security functions, triggers, RLS policies, public `avatars` bucket, and starter courses.
    It ends by asking PostgREST to reload its schema.
+5. Run `database/courses-curriculum.sql` to add the complete beginner curriculum:
+   Web Fundamentals, HTML and CSS, and JavaScript Foundations.
+6. For an existing database, run
+   `database/migrations/20261227_google_oauth_profile_name.sql` once. This migration also
+   adds missing course lesson/project columns and refreshes the schema cache. It is safe
+   to rerun.
 
 The script is designed to be safe to run again: it guards enum/table/index creation,
 replaces functions, recreates its policies and triggers, and inserts seed rows only when

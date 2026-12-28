@@ -1,17 +1,7 @@
 -- Run after supabase-schema-and-rls.sql. Safe to re-run; lesson content is refreshed
 -- from this curriculum while learner progress and attempts are left untouched.
-
-alter table public.lessons
-  add column if not exists explanation text not null default '',
-  add column if not exists why_needed text not null default '',
-  add column if not exists code_example text not null default '',
-  add column if not exists how_used text not null default '',
-  add column if not exists quiz_question text not null default '',
-  add column if not exists quiz_options text[] not null default '{}',
-  add column if not exists quiz_answer integer not null default 0;
-
-alter table public.exercises
-  add column if not exists is_project boolean not null default false;
+-- Schema columns are owned by supabase-schema-and-rls.sql, so this file contains
+-- course data only and will not trigger PostgreSQL pending-trigger-event errors.
 
 insert into public.tracks (slug, title, summary, level, position, status) values
   ('web-fundamentals', 'Web Fundamentals', 'Understand how the web works, how browsers load sites, and the foundations of accessible, responsive pages.', 'beginner', 1, 'published'),
@@ -24,13 +14,18 @@ on conflict (slug) do update set
   position = excluded.position,
   status = excluded.status;
 
+-- Make the three curriculum position ranges reusable. Existing lessons are
+-- archived and moved out of the way; matching curriculum slugs are republished
+-- below, while unrelated old lessons remain available only as archived content.
 update public.lessons l
-set status = 'archived', position = l.position + 1000000
+set status = 'archived',
+    position = case
+      when l.position < 1000000 then l.position + 1000000
+      else l.position
+    end
 from public.tracks t
 where l.track_id = t.id
-  and l.status <> 'archived'
-  and ((t.slug = 'html-css' and l.slug = 'styling-with-css')
-    or (t.slug = 'javascript' and l.slug = 'functions'));
+  and t.slug in ('web-fundamentals', 'html-css', 'javascript');
 
 with curriculum(track_slug, slug, title, explanation, why_needed, code_example, how_used, quiz_question, quiz_options, quiz_answer, minutes, position) as (
   values

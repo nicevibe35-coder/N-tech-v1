@@ -176,3 +176,10 @@ tests/                                 Vitest unit tests
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript without emitting files |
 | `npm test` | Unit tests once |
+
+## 11. Detailed documentation
+
+- [Project guide](./docs/PROJECT-GUIDE.md) - setup, architecture, data flows, deployment, and limitations.
+- [Architecture](./docs/ARCHITECTURE.md) - implementation decisions and module boundaries.
+- [Supabase setup](./SUPABASE-SETUP.md) - dashboard, Auth, database, and first-admin setup.
+- [RLS checklist](./docs/RLS-CHECKLIST.md) - manual security verification with test accounts.

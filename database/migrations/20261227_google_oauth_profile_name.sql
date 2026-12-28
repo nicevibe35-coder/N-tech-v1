@@ -1,5 +1,20 @@
--- Apply once to an existing N-Tech database to use Google profile names for
--- newly-created profiles. The main setup SQL already contains this definition.
+-- Apply once to an existing N-Tech database to add the course columns and use
+-- Google profile names for newly-created profiles.
+
+alter table public.lessons
+  add column if not exists explanation text not null default '',
+  add column if not exists why_needed text not null default '',
+  add column if not exists code_example text not null default '',
+  add column if not exists how_used text not null default '',
+  add column if not exists quiz_question text not null default '',
+  add column if not exists quiz_options text[] not null default '{}',
+  add column if not exists quiz_answer integer not null default 0;
+
+alter table public.exercises
+  add column if not exists is_project boolean not null default false;
+
+notify pgrst, 'reload schema';
+
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
