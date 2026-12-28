@@ -2,7 +2,17 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 // Routes that need a signed-in user. Pages also check on the server; this is a first gate.
-const PROTECTED_PREFIXES = ['/courses', '/blog', '/community', '/projects', '/admin', '/dashboard', '/settings', '/notifications'];
+const PROTECTED_PREFIXES = [
+  '/courses',
+  '/blog',
+  '/community',
+  '/projects',
+  '/admin',
+  '/dashboard',
+  '/settings',
+  '/notifications',
+  '/profile',
+];
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -13,9 +23,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const { response, user } = await updateSession(request);
-  const needsAuth =
-    path === '/profile' ||
-    PROTECTED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+  const needsAuth = PROTECTED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 
   if (needsAuth && !user) {
     const url = request.nextUrl.clone();
